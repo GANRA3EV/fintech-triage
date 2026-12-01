@@ -16,8 +16,12 @@ ROOT = Path(__file__).resolve().parent
 
 def main():
     (ROOT / "logs").mkdir(exist_ok=True)
-    logging.basicConfig(filename=ROOT / "logs" / "execution.log", encoding="utf-8", level=logging.INFO,
-                        format="%(asctime)s %(levelname)s %(message)s")
+    logging.basicConfig(
+        filename=ROOT / "logs" / "execution.log",
+        encoding="utf-8",
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(message)s",
+    )
     parser = argparse.ArgumentParser(description="Обработка обращений для оператора")
     commands = parser.add_subparsers(dest="command", required=True)
     study = commands.add_parser('study')
@@ -51,7 +55,8 @@ def main():
             print(path)
     else:
         bundle = joblib.load(args.model)
-        data = prepare(pd.read_excel(args.input, dtype={"client_id": str, "conversation_id": str}), labeled=False)
+        requests = pd.read_excel(args.input, dtype={"client_id": str, "conversation_id": str})
+        data = prepare(requests, labeled=False)
         results = bundle["model"].predict(data.text.tolist(), threshold=bundle["threshold"])
         for result, row in zip(results, data.itertuples()):
             result["digest"] = row.digest
